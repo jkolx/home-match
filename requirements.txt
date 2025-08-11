@@ -1,5 +1,6 @@
 # Existing Repository Requirements
 langchain==0.3.27
+langchain-openai==0.3.29
 openai==1.99.6
 pydantic>=2.11.7
 pytest>=8.4.1

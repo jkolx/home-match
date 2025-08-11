@@ -12,3 +12,4 @@ reqs: .venv requirements.txt
 
 update-reqs: ./venv/bin/pur
 	.venv/bin/pur
+	@echo "Run 'make reqs' to install updated requirements."
