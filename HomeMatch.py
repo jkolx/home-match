@@ -2,6 +2,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+import sys
 from dotenv import load_dotenv
 got_dotenv = load_dotenv()
 logger.warning(f"Loading environment variables from .env file: {got_dotenv}")
@@ -88,21 +89,35 @@ class HomeMatchAgent():
     """A class to match users with their ideal homes using a language model."""
 
     def __init__(self):
-        clerk_llm = OpenAI(model="gpt-4o-mini", temperature=0.7, max_tokens=1000)
-        prompt = PromptTemplate.from_template(pt.clerk, partial_variables={"persona": Config.persona_file.read_text()})
-        retriever = get_listings_retriever()
-        memory = ConversationBufferMemory(
+        self.llm = OpenAI(model="gpt-4o-mini", temperature=0.7, max_tokens=2000)
+        self.retriever = get_listings_retriever()
+        # Configure retriever to get more diverse results
+        self.retriever.search_kwargs = {"k": 3}  # Limit to 3 results to avoid duplicates
+        self.memory = ConversationBufferMemory(
             memory_key="chat_history",
-            return_messages=True
+            return_messages=True,
+            input_key="question",
+            output_key="answer"
         )
+        
+        # Create the prompt template
+        self.prompt_template = PromptTemplate(
+            template=pt.clerk,
+            input_variables=["context", "question", "chat_history"],
+            partial_variables={"persona": Config.persona_file.read_text()}
+        )
+        
+        # Use ConversationalRetrievalChain with proper configuration
         self.chain = ConversationalRetrievalChain.from_llm(
-            llm=clerk_llm,
-            condense_question_prompt=prompt,
-            retriever=retriever,
-            memory=memory,
+            llm=self.llm,
+            retriever=self.retriever,
+            memory=self.memory,
+            combine_docs_chain_kwargs={"prompt": self.prompt_template},
+            return_source_documents=True,
+            verbose=True
         )
 
-    def run_loop(self, single_shot_input: str = None):
+    def run_loop(self, single_shot_input: str | None = None):
         """Run the main loop for interacting with the user."""
         print("Welcome to HomeMatch! Type 'exit' to quit.")
         while True:
@@ -110,22 +125,31 @@ class HomeMatchAgent():
                 print(f"🧔🏻‍♀️ You: {single_shot_input}")
                 user_input = single_shot_input
             else:
-                user_input = single_shot_input or input("🧔🏻‍♀️ You: ")
+                user_input = input("🧔🏻‍♀️ You: ")
+            
             if user_input.lower() in ["exit", "quit", "q", "bye", ""]:
                 print("Goodbye!")
                 break
-            response = self.chain.invoke({"question": user_input})
-            # Handle different response formats
-            if isinstance(response, dict):
-                if 'answer' in response:
-                    answer = response['answer']
-                elif 'result' in response:
-                    answer = response['result']
+                
+            try:
+                response = self.chain.invoke({"question": user_input})
+                
+                # Handle different response formats
+                if isinstance(response, dict):
+                    if 'answer' in response:
+                        answer = response['answer']
+                    elif 'result' in response:
+                        answer = response['result']
+                    else:
+                        answer = str(response)
                 else:
                     answer = str(response)
-            else:
-                answer = str(response)
-            print(f"🤖 HomeMatch: {answer}")
+                    
+                print(f"🤖 HomeMatch: {answer}")
+                
+            except Exception as e:
+                print(f"🤖 HomeMatch: Sorry, I encountered an error: {e}")
+                print("Please try asking your question again.")
 
             if single_shot_input:
                 break
@@ -139,8 +163,16 @@ def main():
     if not Config.persistent_directory.exists():
         print("Rebuilding listings store...")
         rebuild_listings_store()
+    
     agent = HomeMatchAgent()
-    agent.run_loop()
+    
+    # Check if a question was passed as command line argument
+    if len(sys.argv) > 1:
+        # Join all arguments after the first one to form the question
+        question = ' '.join(sys.argv[1:])
+        agent.run_loop(single_shot_input=question)
+    else:
+        agent.run_loop()
 
 if __name__ == "__main__":
     main()
