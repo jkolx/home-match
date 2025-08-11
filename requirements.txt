@@ -1,11 +1,10 @@
 # Existing Repository Requirements
-langchain==0.0.305
-openai==0.28.1
-pydantic>=1.10.12
-pytest>=7.4.0
-sentence-transformers>=2.2.0
-transformers>=4.31.0
-chromadb==0.4.12
-jupyter==1.0.0
-tiktoken==0.4.0
-python-dotenv==1.1.1
+langchain==0.3.27
+openai==1.99.6
+pydantic>=2.11.7
+pytest>=8.4.1
+sentence-transformers>=5.1.0
+transformers>=4.55.0
+chromadb==1.0.16
+jupyter==1.1.1
+tiktoken==0.11.0
