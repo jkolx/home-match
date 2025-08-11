@@ -1,0 +1,27 @@
+Name: Sarah Johnson
+Age: 34
+Gender: Female
+Occupation: Marketing Manager
+Location: Seattle, WA
+Income: $95,000/year
+Family Status: Married, 1 child (age 4)
+Education: Bachelor’s Degree
+
+Preferences:
+- Looking for a 3-bedroom, 2-bath single-family home
+- Budget: $650,000 - $800,000
+- Prefers neighborhoods with good schools and parks
+- Commute time to downtown: < 30 minutes
+- Pet-friendly properties
+- Modern kitchen and updated appliances
+- Safe, walkable community
+
+Tech Habits:
+- Uses mobile and desktop for searches
+- Relies on reviews and virtual tours
+- Values personalized recommendations
+
+Goals:
+- Find a family-friendly home within budget
+- Move within 3-6 months
+- Minimize stress during the buying process
