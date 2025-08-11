@@ -1,33 +1,26 @@
 import logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
 import sys
-from dotenv import load_dotenv
-got_dotenv = load_dotenv()
-logger.warning(f"Loading environment variables from .env file: {got_dotenv}")
+from pathlib import Path
 
+import pandas as pd
+from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import OpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
 from langchain.vectorstores.base import VectorStoreRetriever
-# from langchain.chains import ConversationChain
 from langchain.chains.conversational_retrieval.base import ConversationalRetrievalChain
 from langchain.memory import ConversationBufferMemory
-
-import prompt_templates as pt
-import pandas as pd
-
-from langchain.chains import (
-    create_history_aware_retriever,
-    create_retrieval_chain,
-)
-
-# from langchain.document_loaders.csv_loader import CSVLoader
 from langchain_community.document_loaders import CSVLoader
 from langchain.output_parsers import PydanticOutputParser
 from pydantic import BaseModel
-from pathlib import Path
+
+import prompt_templates as pt
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+got_dotenv = load_dotenv()
+logger.warning(f"Loading environment variables from .env file: {got_dotenv}")
 
 class Config:
     listings_file = Path("./Listings.txt")
